@@ -1,0 +1,27 @@
+{
+  "name": "lingkarkampus-api",
+  "version": "1.0.0",
+  "description": "REST API untuk aplikasi LingkarKampus (Express.js + Neon Serverless PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node scripts/init-db.js",
+    "db:seed": "node scripts/seed-db.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "lingkarkampus",
+    "express",
+    "neon",
+    "postgresql",
+    "vercel"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}

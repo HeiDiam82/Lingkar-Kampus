@@ -1,0 +1,139 @@
+# Daftar & Tracking Fitur - LingkarKampus
+
+Dokumen ini berfungsi sebagai *living tracker* untuk setiap fitur **LingkarKampus** yang mengacu pada [PRD.md](./PRD.md), [TASK.md](./TASK.md), dan [DATABASE_API.md](./DATABASE_API.md).
+
+---
+
+## Panduan Pembaruan (Update Workflow)
+
+Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya setelah asistensi), atau ditambah fitur baru, **wajib memperbarui 3 bagian di dokumen ini**:
+
+1. **Tabel Tracking Fitur:** Ubah kolom `Status`, isi kolom `Terakhir Update` (`YYYY-MM-DD`), dan tambahkan catatan singkat di kolom `Catatan` (misalnya info revisi atau kendala).
+2. **Detail & Kriteria Penerimaan Fitur:** Centang (`[x]`) poin kriteria penerimaan yang sudah terpenuhi dan teruji.
+3. **Riwayat Perubahan (Changelog):** Tambahkan baris baru di bagian paling atas tabel Changelog dengan tanggal, ID fitur, tipe perubahan (`Added` / `Changed` / `Fixed` / `Removed`), ringkasan, serta file/komponen terkait.
+
+### Legenda Status
+* **`Planned`** — Fitur sudah terdaftar di PRD/spesifikasi dan belum mulai dikerjakan.
+* **`In Progress`** — Fitur sedang dalam tahap implementasi atau integrasi.
+* **`Done`** — Fitur selesai diimplementasikan dan telah lulus uji kriteria penerimaan.
+* **`Updated`** — Fitur yang sebelumnya `Done` mengalami revisi/penambahan fungsi (catat detailnya di Changelog).
+* **`Blocked`** — Pengerjaan fitur tertahan kendala teknis/dependensi (jelaskan di kolom `Catatan`).
+
+---
+
+## 1. Tabel Tracking Fitur (`F-01` – `F-21`)
+
+| ID | Nama Fitur | Area / Halaman | Target File / Endpoint | Status | Terakhir Update | Catatan |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **F-01** | Bottom Navigation Bar (3 Tab) & Root Stack Navigator | Navigasi & Fondasi Mobile | `app/(tabs)/_layout.tsx`, `app/_layout.tsx` | `Done` | 2026-11-22 | 3 Tab (*Jasa Teknis*, *Kebutuhan Kos*, *Profile*) via `expo-router/js-tabs` + `Ionicons`; `tsc` & bundle lulus |
+| **F-02** | Konfigurasi API Base URL & Tipe Data TypeScript | Navigasi & Fondasi Mobile | `constants/api.ts`, `constants/types.ts` | `Done` | 2026-11-22 | `API_BASE_URL` adaptif (`EXPO_PUBLIC_API_URL`/dev IP/Vercel) & interface `JasaTeknis` + `KebutuhanHarian` siap |
+| **F-03** | Reusable UI Components & State Handling | Navigasi & Fondasi Mobile | `components/` (`CardItem`, `LoadingState`, `ErrorState`, `EmptyState`, `SearchFilterBar`) | `Done` | 2026-11-22 | Seluruh komponen UI, loading, offline error + retry, empty state, & filter selesai; `tsc` & bundle lulus |
+| **F-04** | Daftar Katalog Jasa Teknis & Akademik | Halaman 1 (Tab 1 - List 1) | `app/(tabs)/index.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-05** | Pencarian & Filter Kategori Jasa Teknis | Halaman 1 (Tab 1 - List 1) | `app/(tabs)/index.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-06** | Pull-to-Refresh Katalog Jasa Teknis | Halaman 1 (Tab 1 - List 1) | `app/(tabs)/index.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-07** | Tampilan Detail Jasa Teknis Dinamis | Halaman 2 (Detail 1) | `app/detail-teknis/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-08** | Tombol "Hubungi via WhatsApp" (Jasa Teknis) | Halaman 2 (Detail 1) | `app/detail-teknis/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-09** | Tombol "Buka di Google Maps" (Jasa Teknis) | Halaman 2 (Detail 1) | `app/detail-teknis/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-10** | Daftar Katalog Kebutuhan Harian Kos | Halaman 3 (Tab 2 - List 2) | `app/(tabs)/kebutuhan-harian.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-11** | Pencarian/Filter & Pull-to-Refresh Kebutuhan Harian | Halaman 3 (Tab 2 - List 2) | `app/(tabs)/kebutuhan-harian.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-12** | Tampilan Detail Kebutuhan Harian Dinamis | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-13** | Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps" | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-14** | Bagian About Aplikasi LingkarKampus | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-15** | Tombol "Usulkan Tempat Baru" | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-16** | Bagian Profile Pengembang | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; isi biodata asli di `constants/profile.ts` & uji di HP |
+| **F-17** | Database Neon PostgreSQL & Seeding Data Real | Backend API & Database | SQL Editor Neon, `seed.sql` | `In Progress` | 2026-11-22 | 7 data dummy/tabel sudah ter-seed live di Neon (`npm run db:seed`); ganti dengan data asli sebelum responsi |
+| **F-18** | REST API Jasa Teknis | Backend API & Database | `GET/POST /api/jasa-teknis`, `GET /api/jasa-teknis/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `kategori` (`3 rows`) lulus |
+| **F-19** | REST API Kebutuhan Harian | Backend API & Database | `GET/POST /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `antar_jemput=true` (`5 rows`) lulus |
+| **F-20** | Konfigurasi CORS & Deploy Vercel | Backend API & Database | `vercel.json`, env `DATABASE_URL` | `In Progress` | 2026-11-22 | CORS, `api/index.js`, & `vercel.json` siap; menunggu deploy ke Vercel & uji publik |
+| **F-21** | Build APK Android via EAS Build | Build & Distribusi | `eas.json`, EAS Build (`preview`) | `Planned` | - | File `.apk` berhasil di-build, diunduh, dan diuji di HP Android fisik |
+
+---
+
+## 2. Detail & Kriteria Penerimaan per Fitur
+
+### A. Navigasi & Fondasi Mobile
+- [x] **F-01 — Bottom Navigation Bar & Root Stack Navigator:**
+  - `app/_layout.tsx` mengelola navigasi Stack untuk tab utama dan halaman detail dinamis (`detail-teknis/[id]`, `detail-harian/[id]`).
+  - `app/(tabs)/_layout.tsx` menampilkan 3 tab (*Jasa Teknis*, *Kebutuhan Kos*, *Profile*) dengan ikon `Ionicons` dan label yang jelas.
+- [x] **F-02 — Konfigurasi API & Tipe Data:**
+  - `constants/api.ts` menyimpan `API_BASE_URL` menuju endpoint Vercel (dengan fallback otomatis lokal/dev IP).
+  - `constants/types.ts` mendefinisikan interface `JasaTeknis` dan `KebutuhanHarian` sesuai `DATABASE_API.md`.
+- [x] **F-03 — Reusable UI Components & State Handling:**
+  - Komponen `CardItem`, `LoadingState`, `ErrorState`, `EmptyState`, dan `SearchFilterBar` tersedia di folder `components/` dan konsisten secara visual.
+
+### B. Halaman 1 — Katalog Jasa Teknis & Akademik (Tab 1)
+- [ ] **F-04 — Daftar Katalog Jasa Teknis:**
+  - Mengambil data dari `GET /api/jasa-teknis` dan merendernya menggunakan `FlatList`.
+  - Setiap kartu menampilkan foto tempat, nama tempat, kategori, jam buka, dan estimasi harga.
+  - Menekan kartu menavigasi ke `app/detail-teknis/[id].tsx` dengan membawa `id` item.
+- [ ] **F-05 — Pencarian & Filter Kategori:**
+  - Pengguna dapat mencari tempat berdasarkan nama/kata kunci dan/atau memfilter kategori (*Servis Laptop/HP*, *Fotokopi/Print 24 Jam*, *Toko Alat Tulis*).
+- [ ] **F-06 — Pull-to-Refresh:**
+  - Tarik layar ke bawah memicu `onRefresh` untuk mengambil data terbaru dari API tanpa *crash*.
+
+### C. Halaman 2 — Detail Jasa Teknis & Akademik (Detail 1)
+- [ ] **F-07 — Tampilan Detail Jasa Teknis:**
+  - Parameter `id` terbaca via `useLocalSearchParams()`, kemudian mengambil detail dari `GET /api/jasa-teknis/:id`.
+  - Menampilkan foto penuh, nama tempat, kategori, jam buka, estimasi harga, alamat lengkap, dan deskripsi layanan.
+- [ ] **F-08 — Tombol "Hubungi via WhatsApp":**
+  - Menekan tombol membuka WhatsApp menggunakan `Linking.openURL` dengan nomor `628...` dan pesan teks otomatis yang menyebut nama tempat.
+- [ ] **F-09 — Tombol "Buka di Google Maps":**
+  - Menekan tombol membuka lokasi tempat di aplikasi Google Maps/browser menggunakan `Linking.openURL(maps_url)`.
+
+### D. Halaman 3 — Katalog Kebutuhan Harian Kos (Tab 2)
+- [ ] **F-10 — Daftar Katalog Kebutuhan Harian:**
+  - Mengambil data dari `GET /api/kebutuhan-harian` dan merendernya menggunakan `FlatList`.
+  - Setiap kartu menampilkan foto tempat, nama tempat, kategori, tarif dasar, serta badge status `antar_jemput`.
+  - Menekan kartu menavigasi ke `app/detail-harian/[id].tsx` dengan membawa `id` item.
+- [ ] **F-11 — Pencarian/Filter & Pull-to-Refresh:**
+  - Mendukung pencarian/filter kategori (*Laundry Kiloan*, *Agen Galon & Gas LPG*, *Bengkel/Tambal Ban*, *Katering Harian*) dan *pull-to-refresh*.
+
+### E. Halaman 4 — Detail Kebutuhan Harian Kos (Detail 2)
+- [ ] **F-12 — Tampilan Detail Kebutuhan Harian:**
+  - Parameter `id` terbaca via `useLocalSearchParams()`, kemudian mengambil detail dari `GET /api/kebutuhan-harian/:id`.
+  - Menampilkan foto penuh, nama tempat, kategori, tarif dasar, ketentuan antar-jemput, jam operasional, alamat lengkap, dan deskripsi layanan.
+- [ ] **F-13 — Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps":**
+  - Kedua tombol aksi berfungsi membuka WhatsApp (dengan pesan otomatis) dan Google Maps via `Linking.openURL`.
+
+### F. Halaman 5 — Profile Pembuat & About Aplikasi (Tab 3)
+- [ ] **F-14 — Bagian About Aplikasi:**
+  - Menampilkan logo aplikasi, nama & versi aplikasi, serta deskripsi singkat urgensi LingkarKampus.
+- [ ] **F-15 — Tombol "Usulkan Tempat Baru":**
+  - Tombol interaktif mengarahkan pengguna ke form atau kontak WhatsApp/email untuk *crowdsourcing* usulan tempat baru.
+- [ ] **F-16 — Bagian Profile Pengembang:**
+  - Menampilkan foto praktikan, nama lengkap, NIM, kelompok/shift praktikum, serta tautan aktif ke GitHub dan kontak.
+
+### G. Backend API & Database
+- [ ] **F-17 — Database Neon & Seeding Data Real:**
+  - Tabel `jasa_teknis` dan `kebutuhan_harian` dibuat di Neon sesuai skema pada `DATABASE_API.md`.
+  - Minimal 6–8 data asli sekitar kampus terisi di masing-masing tabel dengan `no_wa` format `628...`, `maps_url` aktif, dan `foto_url` valid.
+- [ ] **F-18 — REST API Jasa Teknis:**
+  - `GET /api/jasa-teknis` (termasuk opsi query `?search=`/`?kategori=`), `GET /api/jasa-teknis/:id` (menangani `404`), dan `POST /api/jasa-teknis` (validasi `400` dan status `201`) berjalan sesuai kontrak.
+- [ ] **F-19 — REST API Kebutuhan Harian:**
+  - `GET /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` (menangani `404`), dan `POST /api/kebutuhan-harian` (validasi `400` dan status `201`) berjalan sesuai kontrak.
+- [ ] **F-20 — CORS & Deploy Vercel:**
+  - Middleware `cors` aktif, `DATABASE_URL` terpasang di environment Vercel, `vercel.json` terkonfigurasi, dan seluruh endpoint teruji publik.
+
+### H. Build & Distribusi
+- [ ] **F-21 — Build APK Android via EAS Build:**
+  - Profil `preview` pada `eas.json` dikonfigurasi, build `.apk` sukses tanpa error, serta aplikasi terinstal dan teruji di perangkat Android fisik (termasuk uji cold-start Neon).
+
+---
+
+## 3. Riwayat Perubahan Fitur (Changelog)
+
+Tambahkan entri terbaru di **baris paling atas** setiap ada implementasi, revisi asistensi, perbaikan bug, atau penambahan fitur baru.
+
+| Tanggal | ID Fitur | Tipe | Ringkasan Perubahan | File / Komponen Terkait |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-11-22 | `F-01` – `F-16` | `Added` | Inisialisasi frontend Expo SDK 58 (`lingkarkampus-app`), instalasi `@expo/vector-icons`, setup Expo Router 3 tab + 2 detail dinamis, client API + constants, 5 komponen UI reusable, dan verifikasi `expo export` + `tsc --noEmit` lulus (0 error). | `lingkarkampus-app/` |
+| 2026-11-22 | `F-18`, `F-20` | `Fixed` | Menambahkan `keepAliveTimeout = 65000` & `headersTimeout = 66000` serta handler error port di `src/server.js`, request logger di `src/app.js`, dan verifikasi live `POST /api/jasa-teknis` (`201 Created`). | `lingkarkampus-api/src/server.js`, `lingkarkampus-api/src/app.js` |
+| 2026-11-22 | `F-17` – `F-19` | `Added` | Mengisi 7 data dummy/tabel di [seed.sql](./seed.sql), menambahkan script idempoten `scripts/seed-db.js` (`npm run db:seed`), serta memverifikasi endpoint live list (`7 rows/tabel`), detail (`/1`), dan filter di Neon (`200 OK`). | `seed.sql`, `lingkarkampus-api/scripts/seed-db.js`, `lingkarkampus-api/package.json` |
+| 2026-11-22 | `F-17` – `F-19` | `Changed` | Konfigurasi `DATABASE_URL` Neon di `.env`, inisialisasi tabel live via `npm run db:init`, dan verifikasi koneksi `/api/health`, `/api/jasa-teknis`, serta `/api/kebutuhan-harian` (`200 OK`). | `lingkarkampus-api/.env`, `scripts/init-db.js` |
+| 2026-11-22 | `F-17` – `F-20` | `Added` | Scaffold backend `lingkarkampus-api` (Express.js + `@neondatabase/serverless`), 6 endpoint REST API, health check `/api/health`, `vercel.json`, `schema.sql`, `scripts/init-db.js`, dan 11 unit test API lulus. | `lingkarkampus-api/` |
+| 2026-11-22 | `F-01` – `F-21` | `Added` | Registrasi daftar fitur awal berdasarkan `PRD.md`, `TASK.md`, dan `DATABASE_API.md`. | `FEATURES.md` |
+
+<!--
+Template penambahan baris baru (salin ke baris paling atas tabel di atas):
+| YYYY-MM-DD | `F-XX` | `Added` / `Changed` / `Fixed` / `Removed` | Deskripsi singkat apa yang ditambahkan atau diubah. | `path/file.tsx` |
+-->
