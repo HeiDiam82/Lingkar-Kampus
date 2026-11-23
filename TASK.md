@@ -29,7 +29,7 @@ Dokumen ini melacak progres pengerjaan Tugas Akhir dari tahap pendaftaran judul 
 - [x] **Halaman 2 (Detail Jasa Teknis):** Tangkap parameter `id` menggunakan `useLocalSearchParams()`, fetch data dari `GET /api/jasa-teknis/:id`, dan pasang tombol `Linking.openURL` untuk WhatsApp & Maps.
 - [x] **Halaman 3 (List Kebutuhan Harian):** Fetch data dari `GET /api/kebutuhan-harian`, tampilkan dengan `FlatList` beserta badge info antar-jemput.
 - [x] **Halaman 4 (Detail Kebutuhan Harian):** Tangkap parameter `id`, fetch data dari `GET /api/kebutuhan-harian/:id`, dan pasang tombol aksi WhatsApp & Maps.
-- [x] **Halaman 5 (Profile & About):** Buat tampilan informasi aplikasi LingkarKampus, tombol usulan tempat baru, dan biodata lengkap pembuat.
+- [x] **Halaman 5 (Profile & About):** Buat tampilan informasi aplikasi LingkarKampus, tombol usulan tempat baru, dan biodata lengkap pembuat. *(Diperbarui menjadi Profil Pengguna yang dapat diedit & tersimpan lokal via `AsyncStorage` serta form modal dalam aplikasi untuk Usulkan Tempat Baru).*
 
 ## Fase 5: Asistensi, Polish UI, & Build APK (22 – 24 November 2026)
 - [ ] Merapikan tampilan UI/UX (konsistensi warna, margin, tampilan *error state* jika tidak ada internet).

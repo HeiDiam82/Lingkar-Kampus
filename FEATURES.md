@@ -38,9 +38,9 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 | **F-11** | Pencarian/Filter & Pull-to-Refresh Kebutuhan Harian | Halaman 3 (Tab 2 - List 2) | `app/(tabs)/kebutuhan-harian.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
 | **F-12** | Tampilan Detail Kebutuhan Harian Dinamis | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
 | **F-13** | Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps" | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
-| **F-14** | Bagian About Aplikasi LingkarKampus | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
-| **F-15** | Tombol "Usulkan Tempat Baru" | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
-| **F-16** | Bagian Profile Pengembang | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; isi biodata asli di `constants/profile.ts` & uji di HP |
+| **F-14** | Bagian About Aplikasi LingkarKampus | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-23 | Implementasi selesai + link repo `HeiDiam82/Lingkar-Kampus`, `tsc` & bundle lulus; menunggu uji di HP |
+| **F-15** | Tombol "Usulkan Tempat Baru" | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `components/SuggestPlaceModal.tsx` | `In Progress` | 2026-11-23 | Form dalam aplikasi (`POST /api/jasa-teknis` & `/api/kebutuhan-harian`), `tsc` & bundle lulus; menunggu uji submit di HP |
+| **F-16** | Bagian Profil Pengguna (Edit & Simpan Lokal) | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `constants/profile.ts` | `In Progress` | 2026-11-23 | Profil pengguna (nama, kampus/jurusan, area kos, no HP, preferensi antar-jemput) tersimpan di `AsyncStorage`; menunggu uji di HP |
 | **F-17** | Database Neon PostgreSQL & Seeding Data Real | Backend API & Database | SQL Editor Neon, `seed.sql` | `In Progress` | 2026-11-22 | 7 data dummy/tabel sudah ter-seed live di Neon (`npm run db:seed`); ganti dengan data asli sebelum responsi |
 | **F-18** | REST API Jasa Teknis | Backend API & Database | `GET/POST /api/jasa-teknis`, `GET /api/jasa-teknis/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `kategori` (`3 rows`) lulus |
 | **F-19** | REST API Kebutuhan Harian | Backend API & Database | `GET/POST /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `antar_jemput=true` (`5 rows`) lulus |
@@ -95,13 +95,13 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 - [ ] **F-13 — Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps":**
   - Kedua tombol aksi berfungsi membuka WhatsApp (dengan pesan otomatis) dan Google Maps via `Linking.openURL`.
 
-### F. Halaman 5 — Profile Pembuat & About Aplikasi (Tab 3)
+### F. Halaman 5 — Profil Pengguna & About Aplikasi (Tab 3)
 - [ ] **F-14 — Bagian About Aplikasi:**
-  - Menampilkan logo aplikasi, nama & versi aplikasi, serta deskripsi singkat urgensi LingkarKampus.
+  - Menampilkan logo aplikasi, nama & versi aplikasi, deskripsi singkat urgensi LingkarKampus, serta tautan repositori GitHub.
 - [ ] **F-15 — Tombol "Usulkan Tempat Baru":**
-  - Tombol interaktif mengarahkan pengguna ke form atau kontak WhatsApp/email untuk *crowdsourcing* usulan tempat baru.
-- [ ] **F-16 — Bagian Profile Pengembang:**
-  - Menampilkan foto praktikan, nama lengkap, NIM, kelompok/shift praktikum, serta tautan aktif ke GitHub dan kontak.
+  - Membuka form modal dalam aplikasi (`SuggestPlaceModal`) dan menyimpan tempat baru langsung melalui `POST /api/jasa-teknis` atau `POST /api/kebutuhan-harian`.
+- [ ] **F-16 — Bagian Profil Pengguna (Edit & Simpan Lokal):**
+  - Menampilkan avatar inisial, nama pengguna, kampus/jurusan, area kos, nomor HP, serta preferensi layanan antar-jemput yang dapat diedit dan tersimpan lokal via `AsyncStorage`.
 
 ### G. Backend API & Database
 - [ ] **F-17 — Database Neon & Seeding Data Real:**
@@ -126,6 +126,7 @@ Tambahkan entri terbaru di **baris paling atas** setiap ada implementasi, revisi
 
 | Tanggal | ID Fitur | Tipe | Ringkasan Perubahan | File / Komponen Terkait |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-23 | `F-14` – `F-16` | `Changed` | Mengubah Halaman 5 menjadi Profil Pengguna yang dapat diedit & disimpan lokal (`AsyncStorage`), mengganti redirect WhatsApp placeholder pada "Usulkan Tempat Baru" menjadi form modal dalam aplikasi (`POST /api/jasa-teknis` & `/api/kebutuhan-harian`), dan menautkan repo `HeiDiam82/Lingkar-Kampus`. | `lingkarkampus-app/app/(tabs)/profile.tsx`, `components/SuggestPlaceModal.tsx`, `constants/profile.ts`, `constants/api.ts` |
 | 2026-11-22 | `F-01` – `F-16` | `Added` | Inisialisasi frontend Expo SDK 58 (`lingkarkampus-app`), instalasi `@expo/vector-icons`, setup Expo Router 3 tab + 2 detail dinamis, client API + constants, 5 komponen UI reusable, dan verifikasi `expo export` + `tsc --noEmit` lulus (0 error). | `lingkarkampus-app/` |
 | 2026-11-22 | `F-18`, `F-20` | `Fixed` | Menambahkan `keepAliveTimeout = 65000` & `headersTimeout = 66000` serta handler error port di `src/server.js`, request logger di `src/app.js`, dan verifikasi live `POST /api/jasa-teknis` (`201 Created`). | `lingkarkampus-api/src/server.js`, `lingkarkampus-api/src/app.js` |
 | 2026-11-22 | `F-17` – `F-19` | `Added` | Mengisi 7 data dummy/tabel di [seed.sql](./seed.sql), menambahkan script idempoten `scripts/seed-db.js` (`npm run db:seed`), serta memverifikasi endpoint live list (`7 rows/tabel`), detail (`/1`), dan filter di Neon (`200 OK`). | `seed.sql`, `lingkarkampus-api/scripts/seed-db.js`, `lingkarkampus-api/package.json` |
