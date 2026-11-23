@@ -1,6 +1,12 @@
 import Constants from 'expo-constants';
 import { Alert, Linking, Platform } from 'react-native';
-import type { ApiResponse, JasaTeknis, KebutuhanHarian } from './types';
+import type {
+  ApiResponse,
+  CreateJasaTeknisPayload,
+  CreateKebutuhanHarianPayload,
+  JasaTeknis,
+  KebutuhanHarian,
+} from './types';
 
 function resolveApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
@@ -28,16 +34,24 @@ export const API_BASE_URL = resolveApiBaseUrl();
 
 const REQUEST_TIMEOUT_MS = 12000;
 
-async function requestJson<T>(path: string): Promise<T> {
+async function requestJson<T>(
+  path: string,
+  options?: { method?: 'GET' | 'POST'; body?: unknown }
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const method = options?.method ?? 'GET';
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'GET',
+      method,
       headers: {
         Accept: 'application/json',
+        ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
       },
+      ...(method === 'POST' && options?.body !== undefined
+        ? { body: JSON.stringify(options.body) }
+        : {}),
       signal: controller.signal,
     });
 
@@ -62,7 +76,7 @@ async function requestJson<T>(path: string): Promise<T> {
     }
     throw error instanceof Error
       ? error
-      : new Error('Terjadi kesalahan saat mengambil data.');
+      : new Error('Terjadi kesalahan saat berkomunikasi dengan server.');
   } finally {
     clearTimeout(timer);
   }
@@ -86,6 +100,15 @@ export async function fetchJasaTeknis(params?: {
 export async function fetchJasaTeknisById(id: string | number): Promise<JasaTeknis> {
   const safeId = encodeURIComponent(String(id).trim());
   return requestJson<JasaTeknis>(`/api/jasa-teknis/${safeId}`);
+}
+
+export async function createJasaTeknis(
+  payload: CreateJasaTeknisPayload
+): Promise<JasaTeknis> {
+  return requestJson<JasaTeknis>('/api/jasa-teknis', {
+    method: 'POST',
+    body: payload,
+  });
 }
 
 export async function fetchKebutuhanHarian(params?: {
@@ -112,6 +135,15 @@ export async function fetchKebutuhanHarianById(
 ): Promise<KebutuhanHarian> {
   const safeId = encodeURIComponent(String(id).trim());
   return requestJson<KebutuhanHarian>(`/api/kebutuhan-harian/${safeId}`);
+}
+
+export async function createKebutuhanHarian(
+  payload: CreateKebutuhanHarianPayload
+): Promise<KebutuhanHarian> {
+  return requestJson<KebutuhanHarian>('/api/kebutuhan-harian', {
+    method: 'POST',
+    body: payload,
+  });
 }
 
 export function buildWhatsAppUrl(noWa: string, message: string): string {
