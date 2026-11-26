@@ -2,7 +2,7 @@
   "name": "lingkarkampus-api",
   "version": "1.0.0",
   "description": "REST API untuk aplikasi LingkarKampus (Express.js + Neon Serverless PostgreSQL)",
-  "main": "src/server.js",
+  "main": "api/index.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
