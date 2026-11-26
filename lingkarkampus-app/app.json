@@ -33,6 +33,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Izinkan LingkarKampus mengakses lokasi Anda untuk menentukan titik Area Kos di peta."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan LingkarKampus mengakses galeri foto untuk mengganti foto profil Anda.",
+          "cameraPermission": "Izinkan LingkarKampus mengakses kamera untuk mengambil foto profil Anda."
+        }
       ]
     ],
     "experiments": {

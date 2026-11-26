@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,7 +16,13 @@ import {
   fetchKebutuhanHarianById,
   openExternalUrl,
 } from '@/constants/api';
+import {
+  getCategoryImage,
+  resolveServiceImageSource,
+} from '@/constants/categoryImages';
 import { Colors } from '@/constants/colors';
+import { buildGoogleMapsPinUrl } from '@/constants/location';
+import { loadUserProfile } from '@/constants/profile';
 import type { KebutuhanHarian } from '@/constants/types';
 
 export default function DetailKebutuhanHarianScreen() {
@@ -26,6 +32,7 @@ export default function DetailKebutuhanHarianScreen() {
   const [item, setItem] = useState<KebutuhanHarian | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [useFallbackImage, setUseFallbackImage] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!itemId) {
@@ -36,6 +43,7 @@ export default function DetailKebutuhanHarianScreen() {
 
     setLoading(true);
     setErrorMessage(null);
+    setUseFallbackImage(false);
 
     try {
       const data = await fetchKebutuhanHarianById(itemId);
@@ -68,9 +76,23 @@ export default function DetailKebutuhanHarianScreen() {
     );
   }
 
-  const handleOpenWhatsApp = () => {
-    const message = `Halo ${item.nama_tempat}, saya anak kos yang melihat informasi layanan Anda di aplikasi LingkarKampus. Saya ingin memesan / menanyakan layanan.`;
-    const url = buildWhatsAppUrl(item.no_wa, message);
+  const handleOpenWhatsApp = async () => {
+    const userProfile = await loadUserProfile();
+    const lines = [
+      `Halo ${item.nama_tempat}, saya anak kos yang melihat informasi layanan Anda di aplikasi LingkarKampus. Saya ingin memesan / menanyakan layanan.`,
+    ];
+
+    if (userProfile.kosLat !== null && userProfile.kosLng !== null) {
+      const pinUrl = buildGoogleMapsPinUrl(
+        userProfile.kosLat,
+        userProfile.kosLng
+      );
+      lines.push('');
+      lines.push(`Lokasi Kos Saya: ${userProfile.areaKos}`);
+      lines.push(`Titik Google Maps: ${pinUrl}`);
+    }
+
+    const url = buildWhatsAppUrl(item.no_wa, lines.join('\n'));
     void openExternalUrl(url, 'WhatsApp Tidak Dapat Dibuka');
   };
 
@@ -82,16 +104,27 @@ export default function DetailKebutuhanHarianScreen() {
     ? item.ketentuan_antar_jemput || 'Layanan antar-jemput tersedia.'
     : item.ketentuan_antar_jemput || 'Tidak melayani antar-jemput (datang langsung ke lokasi).';
 
+  const fallbackSource = getCategoryImage(item.kategori);
+  const heroSource = useFallbackImage
+    ? fallbackSource
+    : resolveServiceImageSource(item.foto_url, item.kategori);
+
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
     >
-      <Image
-        source={{ uri: item.foto_url }}
-        style={styles.heroImage}
-        resizeMode="cover"
-      />
+      <View style={styles.heroContainer}>
+        <Image
+          source={heroSource}
+          placeholder={fallbackSource}
+          contentFit="cover"
+          transition={250}
+          onError={() => setUseFallbackImage(true)}
+          style={styles.heroImage}
+        />
+        <View style={styles.heroScrim} />
+      </View>
 
       <View style={styles.body}>
         <View style={styles.badgeRow}>
@@ -176,7 +209,7 @@ export default function DetailKebutuhanHarianScreen() {
 
         <View style={styles.actions}>
           <Pressable
-            onPress={handleOpenWhatsApp}
+            onPress={() => void handleOpenWhatsApp()}
             style={({ pressed }) => [
               styles.actionButton,
               styles.whatsappButton,
@@ -212,12 +245,29 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingBottom: 32,
   },
-  heroImage: {
+  heroContainer: {
     width: '100%',
-    height: 230,
+    height: 250,
+    position: 'relative',
     backgroundColor: Colors.badgeNeutralBg,
   },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+  },
+  heroScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.14)',
+  },
   body: {
+    marginTop: -18,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    backgroundColor: Colors.background,
     padding: 16,
     gap: 14,
   },

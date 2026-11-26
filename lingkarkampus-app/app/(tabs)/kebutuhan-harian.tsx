@@ -1,12 +1,15 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { CardItem } from '@/components/CardItem';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { SearchFilterBar } from '@/components/SearchFilterBar';
 import { fetchKebutuhanHarian } from '@/constants/api';
+import { HERO_BANNER_IMAGES } from '@/constants/categoryImages';
 import { Colors } from '@/constants/colors';
 import type { KebutuhanHarian } from '@/constants/types';
 
@@ -113,6 +116,28 @@ export default function KebutuhanHarianListScreen() {
             tintColor={Colors.primary}
           />
         }
+        ListHeaderComponent={
+          <View style={styles.heroBanner}>
+            <Image
+              source={HERO_BANNER_IMAGES.kebutuhanHarian}
+              contentFit="cover"
+              style={styles.heroImage}
+            />
+            <View style={styles.heroOverlay} />
+            <View style={styles.heroContent}>
+              <View style={styles.locationPill}>
+                <Ionicons name="location" size={12} color="#FFFFFF" />
+                <Text style={styles.locationPillText}>
+                  UNDIP Tembalang, Semarang
+                </Text>
+              </View>
+              <Text style={styles.heroTitle}>Kebutuhan Harian Anak Kos</Text>
+              <Text style={styles.heroSubtitle}>
+                {filteredItems.length} layanan laundry, galon, bengkel & katering
+              </Text>
+            </View>
+          </View>
+        }
         ListEmptyComponent={
           <EmptyState
             title="Layanan Tidak Ditemukan"
@@ -158,5 +183,62 @@ const styles = StyleSheet.create({
   },
   emptyListContent: {
     flexGrow: 1,
+    paddingTop: 14,
+  },
+  heroBanner: {
+    marginHorizontal: 16,
+    marginBottom: 14,
+    height: 126,
+    borderRadius: 16,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#1E293B',
+  },
+  heroImage: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.56)',
+  },
+  heroContent: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: 14,
+    gap: 4,
+  },
+  locationPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(22, 163, 74, 0.9)',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+    marginBottom: 2,
+  },
+  locationPillText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  heroTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  heroSubtitle: {
+    color: '#E2E8F0',
+    fontSize: 12,
+    fontWeight: '500',
   },
 });

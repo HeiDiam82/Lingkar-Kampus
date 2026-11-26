@@ -11,8 +11,8 @@ Dokumen ini melacak progres pengerjaan Tugas Akhir dari tahap pendaftaran judul 
 ## Fase 2: Kurasi Data Real & Pembuatan Backend API (14 – 16 November 2026)
 - [x] Membuat project database PostgreSQL baru di **Neon.tech**.
 - [x] Menjalankan query pembuatan tabel `jasa_teknis` dan `kebutuhan_harian` di SQL Editor Neon.
-- [ ] Mengumpulkan minimal 6–8 data asli sekitar kampus untuk masing-masing tabel (dari Google Maps & rekomendasi teman kos).
-- [ ] Memasukkan data asli ke database Neon (lengkap dengan nomor WA format `628...` dan link Google Maps). *(Sementara sudah terisi 7 data dummy/tabel via `npm run db:seed` untuk pengembangan).*
+- [x] Mengumpulkan minimal 6–8 data asli sekitar kampus untuk masing-masing tabel (dari Google Maps & rekomendasi teman kos).
+- [x] Memasukkan data asli ke database Neon (lengkap dengan nomor WA format `628...` dan link Google Maps). *(Terisi 8 data asli sekitar UNDIP Tembalang per tabel via `npm run db:seed -- --reset`).*
 - [x] Inisialisasi project **Express.js** (`npm init -y`, install `express`, `cors`, `dotenv`, `@neondatabase/serverless`).
 - [x] Membuat 4 endpoint `GET` utama (List & Detail untuk kedua tabel) dan 2 endpoint `POST`.
 - [ ] Menambahkan konfigurasi `vercel.json` dan melakukan deploy API ke **Vercel**.

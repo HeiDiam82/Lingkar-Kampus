@@ -1,7 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import {
   Alert,
+  Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,9 +13,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import {
+  LocationPickerModal,
+  type SelectedLocationResult,
+} from '@/components/LocationPickerModal';
 import { SuggestPlaceModal } from '@/components/SuggestPlaceModal';
 import { openExternalUrl } from '@/constants/api';
 import { Colors } from '@/constants/colors';
+import { buildGoogleMapsPinUrl } from '@/constants/location';
 import {
   APP_INFO,
   DEFAULT_USER_PROFILE,
@@ -32,12 +40,21 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
+function resolveAssetUri(asset: ImagePicker.ImagePickerAsset): string {
+  if (asset.base64 && asset.base64.length < 500_000) {
+    const mimeType = asset.mimeType || 'image/jpeg';
+    return `data:${mimeType};base64,${asset.base64}`;
+  }
+  return asset.uri;
+}
+
 export default function ProfileScreen() {
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [draft, setDraft] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [suggestModalVisible, setSuggestModalVisible] = useState(false);
+  const [locationModalVisible, setLocationModalVisible] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -51,6 +68,105 @@ export default function ProfileScreen() {
       active = false;
     };
   }, []);
+
+  const persistAvatar = async (nextUri: string | null) => {
+    const updated: UserProfile = {
+      ...profile,
+      avatarUri: nextUri,
+    };
+    setProfile(updated);
+    setDraft((prev) => ({ ...prev, avatarUri: nextUri }));
+    try {
+      await saveUserProfile(updated);
+    } catch {
+      Alert.alert(
+        'Gagal Menyimpan',
+        'Tidak dapat menyimpan foto profil di perangkat.'
+      );
+    }
+  };
+
+  const pickFromLibrary = async () => {
+    if (Platform.OS !== 'web') {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Izin Galeri Ditolak',
+          'Aktifkan izin galeri foto di pengaturan perangkat untuk mengganti foto profil.'
+        );
+        return;
+      }
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      await persistAvatar(resolveAssetUri(result.assets[0]));
+    }
+  };
+
+  const takePhotoWithCamera = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert(
+        'Izin Kamera Ditolak',
+        'Aktifkan izin kamera di pengaturan perangkat untuk mengambil foto profil.'
+      );
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      await persistAvatar(resolveAssetUri(result.assets[0]));
+    }
+  };
+
+  const handleAvatarPress = () => {
+    if (Platform.OS === 'web') {
+      void pickFromLibrary();
+      return;
+    }
+
+    const buttons: {
+      text: string;
+      style?: 'default' | 'cancel' | 'destructive';
+      onPress?: () => void;
+    }[] = [
+      {
+        text: 'Pilih dari Galeri',
+        onPress: () => void pickFromLibrary(),
+      },
+      {
+        text: 'Ambil dari Kamera',
+        onPress: () => void takePhotoWithCamera(),
+      },
+    ];
+
+    if (profile.avatarUri) {
+      buttons.push({
+        text: 'Hapus Foto',
+        style: 'destructive',
+        onPress: () => void persistAvatar(null),
+      });
+    }
+
+    buttons.push({ text: 'Batal', style: 'cancel' });
+
+    Alert.alert('Foto Profil', 'Pilih sumber foto profil Anda', buttons);
+  };
 
   const handleStartEdit = () => {
     setDraft(profile);
@@ -73,7 +189,10 @@ export default function ProfileScreen() {
       nama: trimmedName,
       kampusJurusan: draft.kampusJurusan.trim() || 'Mahasiswa',
       areaKos: draft.areaKos.trim() || 'Sekitar Kampus',
+      kosLat: draft.kosLat,
+      kosLng: draft.kosLng,
       noHp: draft.noHp.trim(),
+      avatarUri: profile.avatarUri,
       utamakanAntarJemput: profile.utamakanAntarJemput,
     };
 
@@ -91,6 +210,34 @@ export default function ProfileScreen() {
     }
   };
 
+  const handleConfirmLocation = async ({
+    address,
+    lat,
+    lng,
+  }: SelectedLocationResult) => {
+    const updated: UserProfile = {
+      ...profile,
+      areaKos: address,
+      kosLat: lat,
+      kosLng: lng,
+    };
+    setProfile(updated);
+    setDraft((prev) => ({
+      ...prev,
+      areaKos: address,
+      kosLat: lat,
+      kosLng: lng,
+    }));
+    try {
+      await saveUserProfile(updated);
+    } catch {
+      Alert.alert(
+        'Gagal Menyimpan',
+        'Tidak dapat menyimpan titik lokasi kos di perangkat.'
+      );
+    }
+  };
+
   const handleToggleDeliveryPreference = async (value: boolean) => {
     const updated: UserProfile = {
       ...profile,
@@ -105,9 +252,21 @@ export default function ProfileScreen() {
     }
   };
 
+  const handleOpenSavedKosPin = () => {
+    if (profile.kosLat === null || profile.kosLng === null) {
+      return;
+    }
+    void openExternalUrl(
+      buildGoogleMapsPinUrl(profile.kosLat, profile.kosLng),
+      'Google Maps Tidak Dapat Dibuka'
+    );
+  };
+
   const handleOpenGitHub = () => {
     void openExternalUrl(APP_INFO.githubUrl, 'Tidak Dapat Membuka GitHub');
   };
+
+  const hasSavedPin = profile.kosLat !== null && profile.kosLng !== null;
 
   return (
     <ScrollView
@@ -133,12 +292,45 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.profileHeader}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{getInitials(profile.nama)}</Text>
-          </View>
+          <Pressable
+            onPress={handleAvatarPress}
+            style={({ pressed }) => [
+              styles.avatarPressable,
+              pressed && styles.buttonPressed,
+            ]}
+            accessibilityLabel="Ubah foto profil"
+          >
+            <View style={styles.avatar}>
+              {profile.avatarUri ? (
+                <Image
+                  source={{ uri: profile.avatarUri }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.avatarText}>{getInitials(profile.nama)}</Text>
+              )}
+            </View>
+            <View style={styles.cameraBadge}>
+              <Ionicons name="camera" size={12} color="#FFFFFF" />
+            </View>
+          </Pressable>
+
           <View style={styles.profileHeaderText}>
             <Text style={styles.userName}>{profile.nama}</Text>
             <Text style={styles.userSub}>{profile.kampusJurusan}</Text>
+            <View style={styles.photoLinksRow}>
+              <Pressable onPress={handleAvatarPress} hitSlop={6}>
+                <Text style={styles.changePhotoText}>
+                  {profile.avatarUri ? 'Ganti Foto' : 'Ketuk foto untuk ganti'}
+                </Text>
+              </Pressable>
+              {profile.avatarUri ? (
+                <Pressable onPress={() => void persistAvatar(null)} hitSlop={6}>
+                  <Text style={styles.removePhotoText}>• Hapus Foto</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         </View>
 
@@ -164,7 +356,19 @@ export default function ProfileScreen() {
               style={styles.input}
             />
 
-            <Text style={styles.inputLabel}>Area Kos</Text>
+            <View style={styles.labelRow}>
+              <Text style={styles.inputLabel}>Area Kos</Text>
+              <Pressable
+                onPress={() => setLocationModalVisible(true)}
+                style={({ pressed }) => [
+                  styles.inlineMapAction,
+                  pressed && styles.buttonPressed,
+                ]}
+              >
+                <Ionicons name="map-outline" size={14} color={Colors.primaryDark} />
+                <Text style={styles.inlineMapActionText}>Pilih di Peta</Text>
+              </Pressable>
+            </View>
             <TextInput
               value={draft.areaKos}
               onChangeText={(text) =>
@@ -219,13 +423,39 @@ export default function ProfileScreen() {
                 <Text style={styles.metaValue}>{profile.kampusJurusan}</Text>
               </View>
             </View>
+
             <View style={styles.metaRow}>
               <Ionicons name="home-outline" size={18} color={Colors.primary} />
               <View style={styles.metaTextWrap}>
                 <Text style={styles.metaLabel}>Area Kos</Text>
                 <Text style={styles.metaValue}>{profile.areaKos}</Text>
+
+                {hasSavedPin ? (
+                  <View style={styles.pinBadgeRow}>
+                    <View style={styles.coordPill}>
+                      <Ionicons
+                        name="location"
+                        size={12}
+                        color={Colors.badgeSuccessText}
+                      />
+                      <Text style={styles.coordPillText}>
+                        {profile.kosLat?.toFixed(5)}, {profile.kosLng?.toFixed(5)}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={handleOpenSavedKosPin}
+                      style={({ pressed }) => [
+                        styles.viewMapLink,
+                        pressed && styles.buttonPressed,
+                      ]}
+                    >
+                      <Text style={styles.viewMapLinkText}>Lihat di Maps</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
               </View>
             </View>
+
             <View style={styles.metaRow}>
               <Ionicons name="call-outline" size={18} color={Colors.primary} />
               <View style={styles.metaTextWrap}>
@@ -235,6 +465,21 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
+
+            <Pressable
+              onPress={() => setLocationModalVisible(true)}
+              style={({ pressed }) => [
+                styles.mapPickerButton,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <Ionicons name="map-outline" size={18} color={Colors.primaryDark} />
+              <Text style={styles.mapPickerButtonText}>
+                {hasSavedPin
+                  ? 'Ubah Titik Kos di Peta'
+                  : 'Pilih Titik Kos di Peta'}
+              </Text>
+            </Pressable>
           </View>
         )}
 
@@ -300,6 +545,16 @@ export default function ProfileScreen() {
         visible={suggestModalVisible}
         onClose={() => setSuggestModalVisible(false)}
       />
+
+      <LocationPickerModal
+        visible={locationModalVisible}
+        title="Pilih Titik Area Kos"
+        initialLat={profile.kosLat}
+        initialLng={profile.kosLng}
+        initialAddress={profile.areaKos}
+        onClose={() => setLocationModalVisible(false)}
+        onConfirm={(res) => void handleConfirmLocation(res)}
+      />
     </ScrollView>
   );
 }
@@ -349,20 +604,41 @@ const styles = StyleSheet.create({
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
+  },
+  avatarPressable: {
+    position: 'relative',
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     color: '#FFFFFF',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.primaryDark,
+    borderWidth: 2,
+    borderColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   profileHeaderText: {
     flex: 1,
@@ -377,6 +653,23 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textSecondary,
   },
+  photoLinksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 3,
+  },
+  changePhotoText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  removePhotoText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.danger,
+  },
   metaList: {
     gap: 10,
     paddingTop: 2,
@@ -388,7 +681,7 @@ const styles = StyleSheet.create({
   },
   metaTextWrap: {
     flex: 1,
-    gap: 1,
+    gap: 2,
   },
   metaLabel: {
     fontSize: 11,
@@ -399,9 +692,73 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.textPrimary,
   },
+  pinBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+  coordPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.badgeSuccessBg,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  coordPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.badgeSuccessText,
+  },
+  viewMapLink: {
+    paddingVertical: 3,
+  },
+  viewMapLinkText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  mapPickerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.primarySoft,
+    paddingVertical: 11,
+    borderRadius: 12,
+    marginTop: 2,
+  },
+  mapPickerButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.primaryDark,
+  },
   editForm: {
     gap: 8,
     paddingTop: 4,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  inlineMapAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.primarySoft,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  inlineMapActionText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.primaryDark,
   },
   inputLabel: {
     fontSize: 12,

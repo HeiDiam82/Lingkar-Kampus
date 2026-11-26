@@ -16,6 +16,11 @@ import {
 } from 'react-native';
 import { createJasaTeknis, createKebutuhanHarian } from '@/constants/api';
 import { Colors } from '@/constants/colors';
+import { buildGoogleMapsPinUrl } from '@/constants/location';
+import {
+  LocationPickerModal,
+  type SelectedLocationResult,
+} from './LocationPickerModal';
 
 type PlaceType = 'jasa-teknis' | 'kebutuhan-harian';
 
@@ -55,6 +60,9 @@ export function SuggestPlaceModal({
   const [antarJemput, setAntarJemput] = useState(true);
   const [ketentuanAntarJemput, setKetentuanAntarJemput] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [locationPickerVisible, setLocationPickerVisible] = useState(false);
+  const [selectedLat, setSelectedLat] = useState<number | null>(null);
+  const [selectedLng, setSelectedLng] = useState<number | null>(null);
 
   const categories =
     placeType === 'jasa-teknis'
@@ -82,6 +90,21 @@ export function SuggestPlaceModal({
     setDeskripsi('');
     setAntarJemput(true);
     setKetentuanAntarJemput('');
+    setSelectedLat(null);
+    setSelectedLng(null);
+  };
+
+  const handleConfirmMapLocation = ({
+    address,
+    lat,
+    lng,
+  }: SelectedLocationResult) => {
+    setSelectedLat(lat);
+    setSelectedLng(lng);
+    setMapsUrl(buildGoogleMapsPinUrl(lat, lng));
+    if (!alamat.trim()) {
+      setAlamat(address);
+    }
   };
 
   const handleClose = () => {
@@ -360,7 +383,19 @@ export function SuggestPlaceModal({
             style={styles.input}
           />
 
-          <Text style={styles.label}>Link Google Maps (Opsional)</Text>
+          <View style={styles.labelRow}>
+            <Text style={styles.label}>Link Google Maps (Opsional)</Text>
+            <Pressable
+              onPress={() => setLocationPickerVisible(true)}
+              style={({ pressed }) => [
+                styles.mapPickChip,
+                pressed && styles.buttonPressed,
+              ]}
+            >
+              <Ionicons name="map-outline" size={14} color={Colors.primaryDark} />
+              <Text style={styles.mapPickChipText}>Pilih di Peta</Text>
+            </Pressable>
+          </View>
           <TextInput
             value={mapsUrl}
             onChangeText={setMapsUrl}
@@ -403,6 +438,16 @@ export function SuggestPlaceModal({
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <LocationPickerModal
+        visible={locationPickerVisible}
+        title="Pilih Titik Lokasi Tempat"
+        initialLat={selectedLat}
+        initialLng={selectedLng}
+        initialAddress={alamat}
+        onClose={() => setLocationPickerVisible(false)}
+        onConfirm={handleConfirmMapLocation}
+      />
     </Modal>
   );
 }
@@ -440,6 +485,26 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.textPrimary,
     marginTop: 4,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  mapPickChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  mapPickChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.primaryDark,
   },
   segmentRow: {
     flexDirection: 'row',

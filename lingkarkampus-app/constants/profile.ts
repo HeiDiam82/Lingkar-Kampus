@@ -13,7 +13,10 @@ export interface UserProfile {
   nama: string;
   kampusJurusan: string;
   areaKos: string;
+  kosLat: number | null;
+  kosLng: number | null;
   noHp: string;
+  avatarUri: string | null;
   utamakanAntarJemput: boolean;
 }
 
@@ -21,11 +24,18 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   nama: 'Pengguna LingkarKampus',
   kampusJurusan: 'Mahasiswa',
   areaKos: 'Sekitar Kampus',
+  kosLat: null,
+  kosLng: null,
   noHp: '',
+  avatarUri: null,
   utamakanAntarJemput: true,
 };
 
 const USER_PROFILE_STORAGE_KEY = '@lingkarkampus/user_profile';
+
+function parseNullableCoord(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
 
 export async function loadUserProfile(): Promise<UserProfile> {
   try {
@@ -39,7 +49,13 @@ export async function loadUserProfile(): Promise<UserProfile> {
       kampusJurusan:
         parsed.kampusJurusan?.trim() || DEFAULT_USER_PROFILE.kampusJurusan,
       areaKos: parsed.areaKos?.trim() || DEFAULT_USER_PROFILE.areaKos,
+      kosLat: parseNullableCoord(parsed.kosLat),
+      kosLng: parseNullableCoord(parsed.kosLng),
       noHp: parsed.noHp?.trim() || '',
+      avatarUri:
+        typeof parsed.avatarUri === 'string' && parsed.avatarUri.trim()
+          ? parsed.avatarUri
+          : null,
       utamakanAntarJemput:
         typeof parsed.utamakanAntarJemput === 'boolean'
           ? parsed.utamakanAntarJemput

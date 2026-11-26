@@ -21,7 +21,7 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 
 ---
 
-## 1. Tabel Tracking Fitur (`F-01` – `F-21`)
+## 1. Tabel Tracking Fitur (`F-01` – `F-22`)
 
 | ID | Nama Fitur | Area / Halaman | Target File / Endpoint | Status | Terakhir Update | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -37,15 +37,16 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 | **F-10** | Daftar Katalog Kebutuhan Harian Kos | Halaman 3 (Tab 2 - List 2) | `app/(tabs)/kebutuhan-harian.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
 | **F-11** | Pencarian/Filter & Pull-to-Refresh Kebutuhan Harian | Halaman 3 (Tab 2 - List 2) | `app/(tabs)/kebutuhan-harian.tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
 | **F-12** | Tampilan Detail Kebutuhan Harian Dinamis | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
-| **F-13** | Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps" | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-22 | Implementasi selesai, `tsc` & Metro bundle lulus; menunggu uji interaktif di Expo Go / HP Android |
+| **F-13** | Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps" | Halaman 4 (Detail 2) | `app/detail-harian/[id].tsx` | `In Progress` | 2026-11-23 | Otomatis menyisipkan link pin Google Maps kos pengguna pada pesan WA jika titik kos tersimpan; menunggu uji di HP |
 | **F-14** | Bagian About Aplikasi LingkarKampus | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx` | `In Progress` | 2026-11-23 | Implementasi selesai + link repo `HeiDiam82/Lingkar-Kampus`, `tsc` & bundle lulus; menunggu uji di HP |
-| **F-15** | Tombol "Usulkan Tempat Baru" | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `components/SuggestPlaceModal.tsx` | `In Progress` | 2026-11-23 | Form dalam aplikasi (`POST /api/jasa-teknis` & `/api/kebutuhan-harian`), `tsc` & bundle lulus; menunggu uji submit di HP |
-| **F-16** | Bagian Profil Pengguna (Edit & Simpan Lokal) | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `constants/profile.ts` | `In Progress` | 2026-11-23 | Profil pengguna (nama, kampus/jurusan, area kos, no HP, preferensi antar-jemput) tersimpan di `AsyncStorage`; menunggu uji di HP |
-| **F-17** | Database Neon PostgreSQL & Seeding Data Real | Backend API & Database | SQL Editor Neon, `seed.sql` | `In Progress` | 2026-11-22 | 7 data dummy/tabel sudah ter-seed live di Neon (`npm run db:seed`); ganti dengan data asli sebelum responsi |
+| **F-15** | Tombol "Usulkan Tempat Baru" | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `components/SuggestPlaceModal.tsx` | `In Progress` | 2026-11-23 | Form dalam aplikasi (`POST /api/jasa-teknis` & `/api/kebutuhan-harian`) + pemilih titik peta; menunggu uji di HP |
+| **F-16** | Bagian Profil Pengguna (Edit & Simpan Lokal) | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `constants/profile.ts` | `In Progress` | 2026-11-23 | Profil pengguna (termasuk foto profil galeri/kamera `expo-image-picker` & `kosLat`/`kosLng`) tersimpan di `AsyncStorage`; menunggu uji di HP |
+| **F-17** | Database Neon PostgreSQL & Seeding Data Real | Backend API & Database | SQL Editor Neon, `seed.sql` | `Done` | 2026-11-26 | 8 data asli sekitar UNDIP Tembalang per tabel (total 16 tempat) sudah ter-seed live ke Neon (`npm run db:seed -- --reset`) |
 | **F-18** | REST API Jasa Teknis | Backend API & Database | `GET/POST /api/jasa-teknis`, `GET /api/jasa-teknis/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `kategori` (`3 rows`) lulus |
 | **F-19** | REST API Kebutuhan Harian | Backend API & Database | `GET/POST /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `antar_jemput=true` (`5 rows`) lulus |
 | **F-20** | Konfigurasi CORS & Deploy Vercel | Backend API & Database | `vercel.json`, env `DATABASE_URL` | `In Progress` | 2026-11-22 | CORS, `api/index.js`, & `vercel.json` siap; menunggu deploy ke Vercel & uji publik |
-| **F-21** | Build APK Android via EAS Build | Build & Distribusi | `eas.json`, EAS Build (`preview`) | `Planned` | - | File `.apk` berhasil di-build, diunduh, dan diuji di HP Android fisik |
+| **F-21** | Build APK Android via EAS Build | Build & Distribusi | `eas.json`, EAS Build (`preview`) | `In Progress` | 2026-11-26 | `eas.json` (`buildType: "apk"`) & script `npm run build:apk` siap; menunggu login akun Expo (`eas login`), URL Vercel final, & cloud build |
+| **F-22** | Pemilih Titik Peta Interaktif Area Kos (OSM + Search + GPS) | Halaman 5 & Form Usulan | `components/LocationPickerModal.tsx`, `components/LeafletMapView*.tsx`, `constants/location.ts` | `In Progress` | 2026-11-23 | Peta Leaflet OSM (tap/geser pin), search Photon/Nominatim, GPS `expo-location`, & simpan `kosLat`/`kosLng`; `tsc` & bundle lulus |
 
 ---
 
@@ -93,18 +94,20 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
   - Parameter `id` terbaca via `useLocalSearchParams()`, kemudian mengambil detail dari `GET /api/kebutuhan-harian/:id`.
   - Menampilkan foto penuh, nama tempat, kategori, tarif dasar, ketentuan antar-jemput, jam operasional, alamat lengkap, dan deskripsi layanan.
 - [ ] **F-13 — Tombol "Pesan / Chat WhatsApp" & "Rute Google Maps":**
-  - Kedua tombol aksi berfungsi membuka WhatsApp (dengan pesan otomatis) dan Google Maps via `Linking.openURL`.
+  - Kedua tombol aksi berfungsi membuka WhatsApp (dengan pesan otomatis beserta pin lokasi kos pengguna jika tersimpan) dan Google Maps via `Linking.openURL`.
 
 ### F. Halaman 5 — Profil Pengguna & About Aplikasi (Tab 3)
 - [ ] **F-14 — Bagian About Aplikasi:**
   - Menampilkan logo aplikasi, nama & versi aplikasi, deskripsi singkat urgensi LingkarKampus, serta tautan repositori GitHub.
 - [ ] **F-15 — Tombol "Usulkan Tempat Baru":**
-  - Membuka form modal dalam aplikasi (`SuggestPlaceModal`) dan menyimpan tempat baru langsung melalui `POST /api/jasa-teknis` atau `POST /api/kebutuhan-harian`.
+  - Membuka form modal dalam aplikasi (`SuggestPlaceModal`) lengkap dengan pemilih titik peta opsional, lalu menyimpan tempat baru langsung melalui `POST /api/jasa-teknis` atau `POST /api/kebutuhan-harian`.
 - [ ] **F-16 — Bagian Profil Pengguna (Edit & Simpan Lokal):**
-  - Menampilkan avatar inisial, nama pengguna, kampus/jurusan, area kos, nomor HP, serta preferensi layanan antar-jemput yang dapat diedit dan tersimpan lokal via `AsyncStorage`.
+  - Menampilkan foto profil (atau avatar inisial), dapat ganti/hapus foto lewat galeri atau kamera via `expo-image-picker`, nama pengguna, kampus/jurusan, area kos (beserta koordinat pin & tautan Maps jika ada), nomor HP, serta preferensi layanan antar-jemput yang tersimpan lokal via `AsyncStorage`.
+- [ ] **F-22 — Pemilih Titik Peta Interaktif Area Kos (OSM + Search + GPS):**
+  - Pengguna dapat mencari lokasi via Photon/Nominatim, mengambil GPS saat ini via `expo-location`, atau tap/geser pin di peta Leaflet OpenStreetMap untuk mengisi alamat dan koordinat (`kosLat`/`kosLng`) otomatis.
 
 ### G. Backend API & Database
-- [ ] **F-17 — Database Neon & Seeding Data Real:**
+- [x] **F-17 — Database Neon & Seeding Data Real:**
   - Tabel `jasa_teknis` dan `kebutuhan_harian` dibuat di Neon sesuai skema pada `DATABASE_API.md`.
   - Minimal 6–8 data asli sekitar kampus terisi di masing-masing tabel dengan `no_wa` format `628...`, `maps_url` aktif, dan `foto_url` valid.
 - [ ] **F-18 — REST API Jasa Teknis:**
@@ -126,6 +129,10 @@ Tambahkan entri terbaru di **baris paling atas** setiap ada implementasi, revisi
 
 | Tanggal | ID Fitur | Tipe | Ringkasan Perubahan | File / Komponen Terkait |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-26 | `F-21` | `Added` | Menambahkan konfigurasi EAS Build `eas.json` (profil `preview` dengan `android.buildType: "apk"` sesuai referensi Expo) dan script `npm run build:apk`. | `lingkarkampus-app/eas.json`, `lingkarkampus-app/package.json` |
+| 2026-11-26 | `F-03`, `F-04`, `F-07`, `F-10`, `F-12`, `F-17` | `Changed` | Menambahkan 7 foto kategori editorial (`assets/images/cat-*.jpg`), meng-upgrade container gambar `CardItem`, hero banner katalog UNDIP Tembalang, dan hero detail dengan `expo-image` + fallback otomatis (`constants/categoryImages.ts`), serta mengganti database Neon menjadi 16 tempat asli sekitar UNDIP Tembalang (8 jasa teknis + 8 kebutuhan harian). | `lingkarkampus-app/assets/images/cat-*.jpg`, `constants/categoryImages.ts`, `components/CardItem.tsx`, `app/(tabs)/index.tsx`, `app/(tabs)/kebutuhan-harian.tsx`, `app/detail-*/[id].tsx`, `seed.sql`, `lingkarkampus-api/scripts/seed-db.js` |
+| 2026-11-23 | `F-16` | `Added` | Menambahkan fitur ganti & hapus foto profil dari Galeri atau Kamera menggunakan `expo-image-picker`, menyimpan `avatarUri` di `AsyncStorage`, dan konfigurasi izin foto/kamera di `app.json`. | `lingkarkampus-app/app/(tabs)/profile.tsx`, `constants/profile.ts`, `app.json` |
+| 2026-11-23 | `F-13`, `F-15`, `F-16`, `F-22` | `Added` | Menambahkan pemilih titik peta interaktif OpenStreetMap + Leaflet (`LocationPickerModal`, `LeafletMapView` + fallback `.web.tsx`), pencarian lokasi Photon/Nominatim, GPS `expo-location`, penyimpanan `kosLat`/`kosLng` di profil & form Usulkan Tempat Baru, serta sisipan otomatis pin kos di pesan WA kebutuhan harian. | `lingkarkampus-app/components/LocationPickerModal.tsx`, `LeafletMapView*.tsx`, `constants/location.ts`, `constants/mapHtml.ts`, `app/(tabs)/profile.tsx`, `app/detail-harian/[id].tsx` |
 | 2026-11-23 | `F-14` – `F-16` | `Changed` | Mengubah Halaman 5 menjadi Profil Pengguna yang dapat diedit & disimpan lokal (`AsyncStorage`), mengganti redirect WhatsApp placeholder pada "Usulkan Tempat Baru" menjadi form modal dalam aplikasi (`POST /api/jasa-teknis` & `/api/kebutuhan-harian`), dan menautkan repo `HeiDiam82/Lingkar-Kampus`. | `lingkarkampus-app/app/(tabs)/profile.tsx`, `components/SuggestPlaceModal.tsx`, `constants/profile.ts`, `constants/api.ts` |
 | 2026-11-22 | `F-01` – `F-16` | `Added` | Inisialisasi frontend Expo SDK 58 (`lingkarkampus-app`), instalasi `@expo/vector-icons`, setup Expo Router 3 tab + 2 detail dinamis, client API + constants, 5 komponen UI reusable, dan verifikasi `expo export` + `tsc --noEmit` lulus (0 error). | `lingkarkampus-app/` |
 | 2026-11-22 | `F-18`, `F-20` | `Fixed` | Menambahkan `keepAliveTimeout = 65000` & `headersTimeout = 66000` serta handler error port di `src/server.js`, request logger di `src/app.js`, dan verifikasi live `POST /api/jasa-teknis` (`201 Created`). | `lingkarkampus-api/src/server.js`, `lingkarkampus-api/src/app.js` |
