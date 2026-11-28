@@ -21,7 +21,7 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 
 ---
 
-## 1. Tabel Tracking Fitur (`F-01` – `F-23`)
+## 1. Tabel Tracking Fitur (`F-01` – `F-24`)
 
 | ID | Nama Fitur | Area / Halaman | Target File / Endpoint | Status | Terakhir Update | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -48,6 +48,7 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 | **F-21** | Build APK Android via EAS Build | Build & Distribusi | `eas.json`, EAS Build (`preview`) | `In Progress` | 2026-11-26 | `eas.json` (`buildType: "apk"`) sudah mengarah ke `https://lingkar-kampus-misy.vercel.app`; siap `eas login` & `npm run build:apk` |
 | **F-22** | Pemilih Titik Peta Interaktif Area Kos (OSM + Search + GPS) | Halaman 5 & Form Usulan | `components/LocationPickerModal.tsx`, `components/LeafletMapView*.tsx`, `constants/location.ts` | `In Progress` | 2026-11-23 | Peta Leaflet OSM (tap/geser pin), search Photon/Nominatim, GPS `expo-location`, & simpan `kosLat`/`kosLng`; `tsc` & bundle lulus |
 | **F-23** | Autentikasi Login, Register, & Seeding Akun Demo | Auth Full-Stack (Backend + Mobile) | `routes/auth.js`, `utils/auth.js`, `app/login.tsx`, `constants/auth.tsx`, `app/_layout.tsx` | `In Progress` | 2026-11-28 | Tabel `users` + 3 akun demo ter-seed di Neon, 15/15 unit test lulus, layar Login/Register + quick-fill demo + route guard & tombol Logout siap; menunggu `git push` Vercel & uji di HP |
+| **F-24** | Animated Splash Screen LingkarKampus | Navigasi & Fondasi Mobile | `components/AppSplashScreen.tsx`, `app/_layout.tsx`, `app.json` | `Done` | 2026-11-28 | Splash screen animasi (logo pulse, slide-in branding, progress bar, fade-out mulus + sinkronisasi `expo-splash-screen` `#1E3A8A`) |
 
 ---
 
@@ -136,6 +137,7 @@ Tambahkan entri terbaru di **baris paling atas** setiap ada implementasi, revisi
 
 | Tanggal | ID Fitur | Tipe | Ringkasan Perubahan | File / Komponen Terkait |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-28 | `F-24` | `Added` | Menambahkan animated splash screen (`AppSplashScreen`) dengan animasi spring logo, pulse ring, branding Area UNDIP Tembalang, progress bar, transisi fade-out mulus, dan menyelaraskan warna native `expo-splash-screen` ke `#1E3A8A`. | `lingkarkampus-app/components/AppSplashScreen.tsx`, `app/_layout.tsx`, `app.json` |
 | 2026-11-28 | `F-23` | `Added` | Menambahkan sistem autentikasi full-stack (tabel `users`, seeding 3 akun demo di Neon, endpoint `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`, unit test auth, `AuthProvider` + route guard, layar `app/login.tsx` dengan quick-fill akun demo, dan tombol Logout di `profile.tsx`). | `lingkarkampus-api/src/routes/auth.js`, `src/utils/auth.js`, `schema.sql`, `scripts/seed-db.js`, `tests/auth.test.js`, `lingkarkampus-app/app/login.tsx`, `constants/auth.tsx`, `app/_layout.tsx`, `app/(tabs)/profile.tsx` |
 | 2026-11-26 | `F-18` – `F-21` | `Changed` | Memperbaiki entrypoint serverless Vercel (`main: "api/index.js"`, guard `require.main === module`), memverifikasi deploy publik di `https://lingkar-kampus-misy.vercel.app`, dan memasang URL Vercel ke `lingkarkampus-app/eas.json`. | `lingkarkampus-api/package.json`, `lingkarkampus-api/src/server.js`, `lingkarkampus-app/eas.json` |
 | 2026-11-26 | `F-21` | `Added` | Menambahkan konfigurasi EAS Build `eas.json` (profil `preview` dengan `android.buildType: "apk"` sesuai referensi Expo) dan script `npm run build:apk`. | `lingkarkampus-app/eas.json`, `lingkarkampus-app/package.json` |
