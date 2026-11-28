@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { getSql: defaultGetSql } = require('./db');
+const { createAuthRouter } = require('./routes/auth');
 const { createJasaTeknisRouter } = require('./routes/jasaTeknis');
 const { createKebutuhanHarianRouter } = require('./routes/kebutuhanHarian');
 
@@ -32,7 +33,14 @@ function createApp(options = {}) {
     return res.status(200).json({
       success: true,
       message: 'LingkarKampus API is running',
-      endpoints: ['/api/health', '/api/jasa-teknis', '/api/kebutuhan-harian'],
+      endpoints: [
+        '/api/health',
+        '/api/auth/login',
+        '/api/auth/register',
+        '/api/auth/me',
+        '/api/jasa-teknis',
+        '/api/kebutuhan-harian',
+      ],
     });
   });
 
@@ -55,6 +63,7 @@ function createApp(options = {}) {
     }
   });
 
+  app.use('/api/auth', createAuthRouter(resolveSql));
   app.use('/api/jasa-teknis', createJasaTeknisRouter(resolveSql));
   app.use('/api/kebutuhan-harian', createKebutuhanHarianRouter(resolveSql));
 

@@ -19,6 +19,7 @@ import {
 } from '@/components/LocationPickerModal';
 import { SuggestPlaceModal } from '@/components/SuggestPlaceModal';
 import { openExternalUrl } from '@/constants/api';
+import { useAuth } from '@/constants/auth';
 import { Colors } from '@/constants/colors';
 import { buildGoogleMapsPinUrl } from '@/constants/location';
 import {
@@ -49,6 +50,7 @@ function resolveAssetUri(asset: ImagePicker.ImagePickerAsset): string {
 }
 
 export default function ProfileScreen() {
+  const { session, signOut } = useAuth();
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [draft, setDraft] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [isEditing, setIsEditing] = useState(false);
@@ -264,6 +266,22 @@ export default function ProfileScreen() {
 
   const handleOpenGitHub = () => {
     void openExternalUrl(APP_INFO.githubUrl, 'Tidak Dapat Membuka GitHub');
+  };
+
+  const handleLogout = () => {
+    if (Platform.OS === 'web') {
+      void signOut();
+      return;
+    }
+
+    Alert.alert('Keluar Akun', 'Apakah Anda yakin ingin keluar dari akun ini?', [
+      { text: 'Batal', style: 'cancel' },
+      {
+        text: 'Keluar',
+        style: 'destructive',
+        onPress: () => void signOut(),
+      },
+    ]);
   };
 
   const hasSavedPin = profile.kosLat !== null && profile.kosLng !== null;
@@ -540,6 +558,28 @@ export default function ProfileScreen() {
           <Text style={styles.githubButtonText}>Repositori GitHub</Text>
         </Pressable>
       </View>
+
+      {session ? (
+        <View style={styles.card}>
+          <View style={styles.accountRow}>
+            <Ionicons name="mail-outline" size={18} color={Colors.primary} />
+            <View style={styles.metaTextWrap}>
+              <Text style={styles.metaLabel}>Akun Masuk</Text>
+              <Text style={styles.metaValue}>{session.user.email}</Text>
+            </View>
+          </View>
+          <Pressable
+            onPress={handleLogout}
+            style={({ pressed }) => [
+              styles.logoutButton,
+              pressed && styles.buttonPressed,
+            ]}
+          >
+            <Ionicons name="log-out-outline" size={18} color={Colors.danger} />
+            <Text style={styles.logoutButtonText}>Keluar dari Akun</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <SuggestPlaceModal
         visible={suggestModalVisible}
@@ -911,6 +951,25 @@ const styles = StyleSheet.create({
   },
   githubButtonText: {
     color: Colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  accountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.dangerSoft,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  logoutButtonText: {
+    color: Colors.danger,
     fontSize: 14,
     fontWeight: '700',
   },

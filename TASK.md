@@ -15,8 +15,8 @@ Dokumen ini melacak progres pengerjaan Tugas Akhir dari tahap pendaftaran judul 
 - [x] Memasukkan data asli ke database Neon (lengkap dengan nomor WA format `628...` dan link Google Maps). *(Terisi 8 data asli sekitar UNDIP Tembalang per tabel via `npm run db:seed -- --reset`).*
 - [x] Inisialisasi project **Express.js** (`npm init -y`, install `express`, `cors`, `dotenv`, `@neondatabase/serverless`).
 - [x] Membuat 4 endpoint `GET` utama (List & Detail untuk kedua tabel) dan 2 endpoint `POST`.
-- [ ] Menambahkan konfigurasi `vercel.json` dan melakukan deploy API ke **Vercel**.
-- [ ] Menguji seluruh endpoint publik Vercel menggunakan Postman / Browser.
+- [x] Menambahkan konfigurasi `vercel.json` dan melakukan deploy API ke **Vercel**. *(Live di `https://lingkar-kampus-misy.vercel.app`).*
+- [x] Menguji seluruh endpoint publik Vercel menggunakan Postman / Browser.
 
 ## Fase 3: Setup Project React Native & Navigasi (17 – 18 November 2026)
 - [x] Inisialisasi project Expo baru (`npx create-expo-app@latest lingkarkampus-app`).

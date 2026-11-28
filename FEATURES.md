@@ -21,7 +21,7 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 
 ---
 
-## 1. Tabel Tracking Fitur (`F-01` – `F-22`)
+## 1. Tabel Tracking Fitur (`F-01` – `F-23`)
 
 | ID | Nama Fitur | Area / Halaman | Target File / Endpoint | Status | Terakhir Update | Catatan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -42,11 +42,12 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 | **F-15** | Tombol "Usulkan Tempat Baru" | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `components/SuggestPlaceModal.tsx` | `In Progress` | 2026-11-23 | Form dalam aplikasi (`POST /api/jasa-teknis` & `/api/kebutuhan-harian`) + pemilih titik peta; menunggu uji di HP |
 | **F-16** | Bagian Profil Pengguna (Edit & Simpan Lokal) | Halaman 5 (Tab 3) | `app/(tabs)/profile.tsx`, `constants/profile.ts` | `In Progress` | 2026-11-23 | Profil pengguna (termasuk foto profil galeri/kamera `expo-image-picker` & `kosLat`/`kosLng`) tersimpan di `AsyncStorage`; menunggu uji di HP |
 | **F-17** | Database Neon PostgreSQL & Seeding Data Real | Backend API & Database | SQL Editor Neon, `seed.sql` | `Done` | 2026-11-26 | 8 data asli sekitar UNDIP Tembalang per tabel (total 16 tempat) sudah ter-seed live ke Neon (`npm run db:seed -- --reset`) |
-| **F-18** | REST API Jasa Teknis | Backend API & Database | `GET/POST /api/jasa-teknis`, `GET /api/jasa-teknis/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `kategori` (`3 rows`) lulus |
-| **F-19** | REST API Kebutuhan Harian | Backend API & Database | `GET/POST /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` | `In Progress` | 2026-11-22 | Unit test mock (`11/11`) & uji live Neon list (`7 rows`), detail (`/1`), serta filter `antar_jemput=true` (`5 rows`) lulus |
-| **F-20** | Konfigurasi CORS & Deploy Vercel | Backend API & Database | `vercel.json`, env `DATABASE_URL` | `In Progress` | 2026-11-22 | CORS, `api/index.js`, & `vercel.json` siap; menunggu deploy ke Vercel & uji publik |
-| **F-21** | Build APK Android via EAS Build | Build & Distribusi | `eas.json`, EAS Build (`preview`) | `In Progress` | 2026-11-26 | `eas.json` (`buildType: "apk"`) & script `npm run build:apk` siap; menunggu login akun Expo (`eas login`), URL Vercel final, & cloud build |
+| **F-18** | REST API Jasa Teknis | Backend API & Database | `GET/POST /api/jasa-teknis`, `GET /api/jasa-teknis/:id` | `Done` | 2026-11-26 | Teruji live di Vercel (`https://lingkar-kampus-misy.vercel.app/api/jasa-teknis`, `8 rows`) & 11/11 unit test lulus |
+| **F-19** | REST API Kebutuhan Harian | Backend API & Database | `GET/POST /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` | `Done` | 2026-11-26 | Teruji live di Vercel (`https://lingkar-kampus-misy.vercel.app/api/kebutuhan-harian`, `8 rows`) & 11/11 unit test lulus |
+| **F-20** | Konfigurasi CORS & Deploy Vercel | Backend API & Database | `vercel.json`, env `DATABASE_URL` | `Done` | 2026-11-26 | Deployed & aktif di `https://lingkar-kampus-misy.vercel.app` (`/api/health` connected) |
+| **F-21** | Build APK Android via EAS Build | Build & Distribusi | `eas.json`, EAS Build (`preview`) | `In Progress` | 2026-11-26 | `eas.json` (`buildType: "apk"`) sudah mengarah ke `https://lingkar-kampus-misy.vercel.app`; siap `eas login` & `npm run build:apk` |
 | **F-22** | Pemilih Titik Peta Interaktif Area Kos (OSM + Search + GPS) | Halaman 5 & Form Usulan | `components/LocationPickerModal.tsx`, `components/LeafletMapView*.tsx`, `constants/location.ts` | `In Progress` | 2026-11-23 | Peta Leaflet OSM (tap/geser pin), search Photon/Nominatim, GPS `expo-location`, & simpan `kosLat`/`kosLng`; `tsc` & bundle lulus |
+| **F-23** | Autentikasi Login, Register, & Seeding Akun Demo | Auth Full-Stack (Backend + Mobile) | `routes/auth.js`, `utils/auth.js`, `app/login.tsx`, `constants/auth.tsx`, `app/_layout.tsx` | `In Progress` | 2026-11-28 | Tabel `users` + 3 akun demo ter-seed di Neon, 15/15 unit test lulus, layar Login/Register + quick-fill demo + route guard & tombol Logout siap; menunggu `git push` Vercel & uji di HP |
 
 ---
 
@@ -110,16 +111,22 @@ Setiap kali ada fitur yang mulai dikerjakan, selesai dibuat, direvisi (misalnya 
 - [x] **F-17 — Database Neon & Seeding Data Real:**
   - Tabel `jasa_teknis` dan `kebutuhan_harian` dibuat di Neon sesuai skema pada `DATABASE_API.md`.
   - Minimal 6–8 data asli sekitar kampus terisi di masing-masing tabel dengan `no_wa` format `628...`, `maps_url` aktif, dan `foto_url` valid.
-- [ ] **F-18 — REST API Jasa Teknis:**
+- [x] **F-18 — REST API Jasa Teknis:**
   - `GET /api/jasa-teknis` (termasuk opsi query `?search=`/`?kategori=`), `GET /api/jasa-teknis/:id` (menangani `404`), dan `POST /api/jasa-teknis` (validasi `400` dan status `201`) berjalan sesuai kontrak.
-- [ ] **F-19 — REST API Kebutuhan Harian:**
+- [x] **F-19 — REST API Kebutuhan Harian:**
   - `GET /api/kebutuhan-harian`, `GET /api/kebutuhan-harian/:id` (menangani `404`), dan `POST /api/kebutuhan-harian` (validasi `400` dan status `201`) berjalan sesuai kontrak.
-- [ ] **F-20 — CORS & Deploy Vercel:**
+- [x] **F-20 — CORS & Deploy Vercel:**
   - Middleware `cors` aktif, `DATABASE_URL` terpasang di environment Vercel, `vercel.json` terkonfigurasi, dan seluruh endpoint teruji publik.
 
 ### H. Build & Distribusi
 - [ ] **F-21 — Build APK Android via EAS Build:**
   - Profil `preview` pada `eas.json` dikonfigurasi, build `.apk` sukses tanpa error, serta aplikasi terinstal dan teruji di perangkat Android fisik (termasuk uji cold-start Neon).
+
+### I. Autentikasi Pengguna
+- [ ] **F-23 — Login, Register, & Seeding Akun Demo:**
+  - Tabel `users` di Neon PostgreSQL terinisialisasi dan ter-seed 3 akun demo (`mahasiswa@undip.ac.id`, `kos@lingkarkampus.id`, `admin@lingkarkampus.id`) dengan password hash `scrypt`.
+  - Endpoint `POST /api/auth/login`, `POST /api/auth/register`, dan `GET /api/auth/me` berjalan dengan token HMAC-SHA256.
+  - Aplikasi mobile menampilkan layar `app/login.tsx` (mode Masuk & Daftar + tombol isi cepat akun demo), route guard via `AuthProvider`, sinkronisasi data user ke Profil, serta tombol **Keluar dari Akun** di Tab Profil.
 
 ---
 
@@ -129,6 +136,8 @@ Tambahkan entri terbaru di **baris paling atas** setiap ada implementasi, revisi
 
 | Tanggal | ID Fitur | Tipe | Ringkasan Perubahan | File / Komponen Terkait |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-28 | `F-23` | `Added` | Menambahkan sistem autentikasi full-stack (tabel `users`, seeding 3 akun demo di Neon, endpoint `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`, unit test auth, `AuthProvider` + route guard, layar `app/login.tsx` dengan quick-fill akun demo, dan tombol Logout di `profile.tsx`). | `lingkarkampus-api/src/routes/auth.js`, `src/utils/auth.js`, `schema.sql`, `scripts/seed-db.js`, `tests/auth.test.js`, `lingkarkampus-app/app/login.tsx`, `constants/auth.tsx`, `app/_layout.tsx`, `app/(tabs)/profile.tsx` |
+| 2026-11-26 | `F-18` – `F-21` | `Changed` | Memperbaiki entrypoint serverless Vercel (`main: "api/index.js"`, guard `require.main === module`), memverifikasi deploy publik di `https://lingkar-kampus-misy.vercel.app`, dan memasang URL Vercel ke `lingkarkampus-app/eas.json`. | `lingkarkampus-api/package.json`, `lingkarkampus-api/src/server.js`, `lingkarkampus-app/eas.json` |
 | 2026-11-26 | `F-21` | `Added` | Menambahkan konfigurasi EAS Build `eas.json` (profil `preview` dengan `android.buildType: "apk"` sesuai referensi Expo) dan script `npm run build:apk`. | `lingkarkampus-app/eas.json`, `lingkarkampus-app/package.json` |
 | 2026-11-26 | `F-03`, `F-04`, `F-07`, `F-10`, `F-12`, `F-17` | `Changed` | Menambahkan 7 foto kategori editorial (`assets/images/cat-*.jpg`), meng-upgrade container gambar `CardItem`, hero banner katalog UNDIP Tembalang, dan hero detail dengan `expo-image` + fallback otomatis (`constants/categoryImages.ts`), serta mengganti database Neon menjadi 16 tempat asli sekitar UNDIP Tembalang (8 jasa teknis + 8 kebutuhan harian). | `lingkarkampus-app/assets/images/cat-*.jpg`, `constants/categoryImages.ts`, `components/CardItem.tsx`, `app/(tabs)/index.tsx`, `app/(tabs)/kebutuhan-harian.tsx`, `app/detail-*/[id].tsx`, `seed.sql`, `lingkarkampus-api/scripts/seed-db.js` |
 | 2026-11-23 | `F-16` | `Added` | Menambahkan fitur ganti & hapus foto profil dari Galeri atau Kamera menggunakan `expo-image-picker`, menyimpan `avatarUri` di `AsyncStorage`, dan konfigurasi izin foto/kamera di `app.json`. | `lingkarkampus-app/app/(tabs)/profile.tsx`, `constants/profile.ts`, `app.json` |

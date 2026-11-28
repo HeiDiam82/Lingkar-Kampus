@@ -1,5 +1,36 @@
 require('dotenv').config();
 const { getSql } = require('../src/db');
+const { hashPassword } = require('../src/utils/auth');
+
+const USERS_SEED = [
+  {
+    nama: 'Farrel Mahasiswa',
+    email: 'mahasiswa@undip.ac.id',
+    password: 'mahasiswa123',
+    kampus_jurusan: 'Teknik Komputer - UNDIP',
+    area_kos: 'Jl. Banjarsari, Tembalang, Semarang',
+    no_hp: '081234567890',
+    role: 'mahasiswa',
+  },
+  {
+    nama: 'Raka Anak Kos',
+    email: 'kos@lingkarkampus.id',
+    password: 'kos12345',
+    kampus_jurusan: 'Informatika - UNDIP',
+    area_kos: 'Jl. KH. Sirojudin, Tembalang, Semarang',
+    no_hp: '085612345678',
+    role: 'mahasiswa',
+  },
+  {
+    nama: 'Admin LingkarKampus',
+    email: 'admin@lingkarkampus.id',
+    password: 'admin123',
+    kampus_jurusan: 'Pengelola Direktori UNDIP',
+    area_kos: 'Tembalang, Semarang',
+    no_hp: '',
+    role: 'admin',
+  },
+];
 
 const JASA_TEKNIS_SEED = [
   {
@@ -312,14 +343,49 @@ async function seedDatabase() {
     insertedHarian += 1;
   }
 
+  const existingUserRows = await sql`SELECT LOWER(email) AS email FROM users`;
+  const existingUserEmails = new Set(existingUserRows.map((row) => row.email));
+
+  let insertedUsers = 0;
+  let skippedUsers = 0;
+
+  for (const user of USERS_SEED) {
+    const normalizedEmail = user.email.toLowerCase();
+    if (existingUserEmails.has(normalizedEmail)) {
+      skippedUsers += 1;
+      continue;
+    }
+
+    const passwordHash = hashPassword(user.password);
+    await sql`
+      INSERT INTO users (
+        nama, email, password_hash, kampus_jurusan, area_kos, no_hp, role
+      ) VALUES (
+        ${user.nama},
+        ${normalizedEmail},
+        ${passwordHash},
+        ${user.kampus_jurusan},
+        ${user.area_kos},
+        ${user.no_hp},
+        ${user.role}
+      )
+    `;
+    existingUserEmails.add(normalizedEmail);
+    insertedUsers += 1;
+  }
+
   const [{ count: totalJasa }] = await sql`SELECT COUNT(*)::int AS count FROM jasa_teknis`;
   const [{ count: totalHarian }] = await sql`SELECT COUNT(*)::int AS count FROM kebutuhan_harian`;
+  const [{ count: totalUsers }] = await sql`SELECT COUNT(*)::int AS count FROM users`;
 
   console.log(
     `jasa_teknis: +${insertedJasa} ditambahkan, ${skippedJasa} dilewati (total: ${totalJasa})`
   );
   console.log(
     `kebutuhan_harian: +${insertedHarian} ditambahkan, ${skippedHarian} dilewati (total: ${totalHarian})`
+  );
+  console.log(
+    `users: +${insertedUsers} ditambahkan, ${skippedUsers} dilewati (total: ${totalUsers})`
   );
 }
 

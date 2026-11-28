@@ -14,7 +14,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://lingkarkampus-api.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://lingkar-kampus-misy.vercel.app"
       }
     },
     "production": {

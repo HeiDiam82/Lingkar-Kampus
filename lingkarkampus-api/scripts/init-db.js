@@ -38,7 +38,21 @@ async function initDatabase() {
     )
   `;
 
-  console.log('Tabel jasa_teknis dan kebutuhan_harian berhasil diinisialisasi.');
+  await sql`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      nama VARCHAR(120) NOT NULL,
+      email VARCHAR(150) NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      kampus_jurusan VARCHAR(150) NOT NULL DEFAULT 'Mahasiswa UNDIP',
+      area_kos VARCHAR(200) NOT NULL DEFAULT 'Tembalang, Semarang',
+      no_hp VARCHAR(20) DEFAULT '',
+      role VARCHAR(30) NOT NULL DEFAULT 'mahasiswa',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+
+  console.log('Tabel jasa_teknis, kebutuhan_harian, dan users berhasil diinisialisasi.');
 }
 
 initDatabase().catch((err) => {

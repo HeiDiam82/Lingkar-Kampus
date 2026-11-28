@@ -40,6 +40,19 @@ CREATE TABLE IF NOT EXISTS kebutuhan_harian (
   maps_url TEXT NOT NULL,                -- Link Google Maps lokasi
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Tabel 3: Pengguna (Autentikasi Login & Register)
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  nama VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,           -- Format scrypt: '<salt>:<hash>'
+  kampus_jurusan VARCHAR(150) NOT NULL DEFAULT '',
+  area_kos VARCHAR(150) NOT NULL DEFAULT '',
+  no_hp VARCHAR(30) NOT NULL DEFAULT '',
+  role VARCHAR(30) NOT NULL DEFAULT 'mahasiswa',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 ```
 
 ### Catatan Format Data
@@ -190,7 +203,29 @@ Menambahkan data kebutuhan harian baru ke database (untuk admin / seeding).
 
 ---
 
-### C. Format Error Umum
+### C. Autentikasi Pengguna
+
+#### 1. `POST /api/auth/login`
+Autentikasi pengguna menggunakan email dan password.
+* **Request Body:** `{ "email": "mahasiswa@undip.ac.id", "password": "..." }`
+* **Response `200 OK`:** `{ "success": true, "data": { "token": "<hmac-token>", "user": { "id": 1, "nama": "...", "email": "...", "kampus_jurusan": "...", "area_kos": "...", "no_hp": "...", "role": "mahasiswa", "created_at": "..." } } }`
+* **Response `400 Bad Request`** (email/password kosong) atau **`401 Unauthorized`** (kredensial salah).
+
+#### 2. `POST /api/auth/register`
+Mendaftarkan akun pengguna baru (password minimal 6 karakter, email unik).
+* **Request Body:** `{ "nama": "...", "email": "...", "password": "...", "kampus_jurusan": "...", "area_kos": "...", "no_hp": "..." }`
+* **Response `201 Created`:** `{ "success": true, "data": { "token": "<hmac-token>", "user": { ... } } }`
+* **Response `400 Bad Request`** (field tidak valid) atau **`409 Conflict`** (email sudah terdaftar).
+
+#### 3. `GET /api/auth/me`
+Memverifikasi token sesi aktif.
+* **Header:** `Authorization: Bearer <hmac-token>`
+* **Response `200 OK`:** `{ "success": true, "data": { "user": { ... } } }`
+* **Response `401 Unauthorized`** (token tidak ada/kedaluwarsa/tidak valid).
+
+---
+
+### D. Format Error Umum
 
 * **`400 Bad Request`** (field wajib kosong pada `POST`):
 ```json

@@ -35,6 +35,36 @@ export type CreateKebutuhanHarianPayload = Omit<
   'id' | 'created_at'
 >;
 
+export interface AuthUser {
+  id: number;
+  nama: string;
+  email: string;
+  kampus_jurusan: string;
+  area_kos: string;
+  no_hp: string;
+  role: string;
+  created_at: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: AuthUser;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  nama: string;
+  email: string;
+  password: string;
+  kampus_jurusan?: string;
+  area_kos?: string;
+  no_hp?: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   data?: T;

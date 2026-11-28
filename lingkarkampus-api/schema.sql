@@ -29,3 +29,16 @@ CREATE TABLE IF NOT EXISTS kebutuhan_harian (
   maps_url TEXT NOT NULL,                -- Link Google Maps lokasi
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Tabel 3: Users (Autentikasi Login & Register)
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  nama VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  kampus_jurusan VARCHAR(150) NOT NULL DEFAULT 'Mahasiswa UNDIP',
+  area_kos VARCHAR(200) NOT NULL DEFAULT 'Tembalang, Semarang',
+  no_hp VARCHAR(20) DEFAULT '',
+  role VARCHAR(30) NOT NULL DEFAULT 'mahasiswa',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

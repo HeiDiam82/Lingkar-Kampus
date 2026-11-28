@@ -2,10 +2,13 @@ import Constants from 'expo-constants';
 import { Alert, Linking, Platform } from 'react-native';
 import type {
   ApiResponse,
+  AuthSession,
   CreateJasaTeknisPayload,
   CreateKebutuhanHarianPayload,
   JasaTeknis,
   KebutuhanHarian,
+  LoginPayload,
+  RegisterPayload,
 } from './types';
 
 function resolveApiBaseUrl(): string {
@@ -141,6 +144,22 @@ export async function createKebutuhanHarian(
   payload: CreateKebutuhanHarianPayload
 ): Promise<KebutuhanHarian> {
   return requestJson<KebutuhanHarian>('/api/kebutuhan-harian', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function loginUser(payload: LoginPayload): Promise<AuthSession> {
+  return requestJson<AuthSession>('/api/auth/login', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function registerUser(
+  payload: RegisterPayload
+): Promise<AuthSession> {
+  return requestJson<AuthSession>('/api/auth/register', {
     method: 'POST',
     body: payload,
   });
